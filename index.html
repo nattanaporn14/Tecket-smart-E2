@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Travel — Luxury Journeys | Complete Flight & Tour Booking</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Luxury Headings) & Inter (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: {
+              dark: '#5A080C',
+              DEFAULT: '#7A0C12',
+              light: '#9B111E',
+              soft: '#FBECEE'
+            },
+            gold: {
+              dark: '#A67C00',
+              DEFAULT: '#D4AF37',
+              light: '#F5D76E',
+              pale: '#FDF7E2'
+            },
+            ivory: '#FAF7F2'
+          },
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF7F2;
+      color: #261415;
+    }
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+    .royal-header-bg {
+      background: linear-gradient(135deg, #5A080C 0%, #7A0C12 50%, #9B111E 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .royal-header-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 18% 20%, rgba(212, 175, 55, 0.2) 0%, transparent 40%),
+                        radial-gradient(circle at 82% 85%, rgba(245, 215, 110, 0.16) 0%, transparent 45%);
+      pointer-events: none;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #D4AF37 0%, #F5D76E 50%, #C59B27 100%);
+      color: #3D0508;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+      transition: all 0.2s ease;
+    }
+    .gold-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.45);
+    }
+    .royal-btn {
+      background: linear-gradient(135deg, #7A0C12 0%, #9B111E 100%);
+      color: #FDF7E2;
+      box-shadow: 0 4px 14px rgba(122, 12, 18, 0.3);
+      transition: all 0.2s ease;
+    }
+    .royal-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .luxury-card {
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      box-shadow: 0 8px 24px rgba(90, 8, 12, 0.06);
+    }
+    /* Physical Boarding Pass Notches */
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background-color: #FAF7F2;
+      border-radius: 9999px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+    }
+    .ticket-notch-left { left: -12px; }
+    .ticket-notch-right { right: -12px; }
+
+    /* Google Sheets Style Table */
+    .sheet-table th, .sheet-table td {
+      border: 1px solid #D9D2C5;
+      white-space: nowrap;
+    }
+    .sheet-table thead th {
+      background-color: #F3EFE6;
+      color: #5A080C;
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      .print-area {
+        box-shadow: none !important;
+        border: 1px solid #888 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none no-print"></div>
+
+  <!-- Custom Image Modal -->
+  <div id="image-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden border-2 border-gold shadow-2xl">
+      <div class="royal-header-bg px-5 py-4 flex items-center justify-between text-white">
+        <div class="relative z-10">
+          <h3 class="font-display font-semibold text-lg text-gold-light">Change Destination Image</h3>
+          <p id="modal-city-name" class="text-xs text-ivory/90"></p>
+        </div>
+        <button onclick="closeImageModal()" class="relative z-10 text-gold-light hover:text-white text-2xl leading-none px-2" aria-label="Close">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-royal mb-1.5">Option 1: Upload from your device</label>
+          <input id="modal-file-input" type="file" accept="image/*" class="block w-full text-sm text-gray-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-gold-pale file:text-royal hover:file:bg-gold-light/50 border border-gold/40 rounded-xl p-1 cursor-pointer" />
+          <p class="text-xs text-gray-500 mt-1">Landscape scenic or architecture photos look best.</p>
+        </div>
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-gold/30"></div>
+          <span class="flex-shrink mx-3 text-xs text-gray-400 uppercase">or</span>
+          <div class="flex-grow border-t border-gold/30"></div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-royal mb-1.5">Option 2: Paste an Image URL</label>
+          <input id="modal-url-input" type="url" placeholder="https://example.com/scenic-city.jpg" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold text-sm" />
+        </div>
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button onclick="resetCityImage()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition">
+            Reset Default
+          </button>
+          <div class="flex gap-2">
+            <button onclick="closeImageModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-royal border border-royal/30 hover:bg-royal-soft transition">
+              Cancel
+            </button>
+            <button onclick="saveCustomCityImage()" class="px-5 py-2 rounded-xl text-sm font-semibold gold-btn">
+              Save Image
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="royal-header-bg text-white border-b-4 border-gold shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4 relative z-10">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-gold-light via-gold to-gold-dark p-0.5 shadow-lg flex-shrink-0">
+          <div class="w-full h-full rounded-[14px] bg-royal-dark flex items-center justify-center">
+            <svg class="w-7 h-7 sm:w-8 sm:h-8 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-display font-bold tracking-wide text-gold-light drop-shadow">
+            Travel — Luxury Journeys
+          </h1>
+          <p class="text-xs sm:text-sm text-ivory/90">
+            Premium International Flight & Tour Reservations • China • South Korea • Japan • Thailand
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Quick Summary -->
+      <div class="flex items-center gap-3 bg-royal-dark/75 border border-gold/45 rounded-2xl px-4 py-2.5 backdrop-blur-sm w-full md:w-auto justify-between md:justify-start">
+        <div class="text-xs sm:text-sm">
+          <div class="text-gold-light/80 text-[11px] uppercase tracking-wider">Selected Destination</div>
+          <div id="header-selected-city" class="font-semibold text-white">Beijing, China</div>
+        </div>
+        <div class="h-8 w-px bg-gold/30"></div>
+        <div class="text-xs sm:text-sm text-right">
+          <div class="text-gold-light/80 text-[11px] uppercase tracking-wider">Estimated Total</div>
+          <div id="header-total-price" class="font-bold text-gold-light">$1,290</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step Progress Bar & Navigation Tabs -->
+    <nav class="bg-royal-dark/95 border-t border-gold/30 relative z-10">
+      <div class="max-w-7xl mx-auto px-2 sm:px-6 py-2.5 overflow-x-auto">
+        <div class="grid grid-cols-4 min-w-[620px] sm:min-w-0 gap-2">
+          <button onclick="switchStep(1)" id="nav-step-1" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold step-num">1</span>
+            <span class="truncate">Select Destination</span>
+          </button>
+          <button onclick="switchStep(2)" id="nav-step-2" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold step-num">2</span>
+            <span class="truncate">Traveler Info & Seat</span>
+          </button>
+          <button onclick="switchStep(3)" id="nav-step-3" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold step-num">3</span>
+            <span class="truncate">Payment</span>
+          </button>
+          <button onclick="switchStep(4)" id="nav-step-4" class="step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold step-num">4</span>
+            <span class="truncate">Receipt, Tickets & Sheet</span>
+          </button>
+        </div>
+        <!-- Visual Progress Track -->
+        <div class="mt-2 h-1.5 w-full bg-royal/60 rounded-full overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-gold-dark via-gold to-gold-light transition-all duration-300" style="width: 25%;"></div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- STEP 1: SELECT DESTINATION                 -->
+    <!-- ========================================== -->
+    <section id="section-step-1" class="space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 luxury-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-royal-soft text-royal text-xs font-semibold mb-2 border border-royal/20">
+            Step 1 of 4 • Curated Scenic Landmarks
+          </span>
+          <h2 class="text-2xl font-display font-bold text-royal">Choose Your Luxury Destination</h2>
+          <p class="text-sm text-gray-600 mt-1">
+            Featuring 7 major cities in China, South Korea, Japan, and Thailand (Sea & North). Click <strong class="text-royal">"Change Image"</strong> on any card to upload your own photo or paste an image URL.
+          </p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterCountry('All')" data-filter="All" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold bg-royal text-gold-light">
+            All (11)
+          </button>
+          <button onclick="filterCountry('China')" data-filter="China" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/40 bg-gold-pale text-royal hover:bg-gold-light/40">
+            China (7 Major Cities)
+          </button>
+          <button onclick="filterCountry('South Korea')" data-filter="South Korea" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/40 bg-gold-pale text-royal hover:bg-gold-light/40">
+            South Korea
+          </button>
+          <button onclick="filterCountry('Japan')" data-filter="Japan" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/40 bg-gold-pale text-royal hover:bg-gold-light/40">
+            Japan
+          </button>
+          <button onclick="filterCountry('Thailand')" data-filter="Thailand" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/40 bg-gold-pale text-royal hover:bg-gold-light/40">
+            Thailand (Sea & North)
+          </button>
+        </div>
+      </div>
+
+      <!-- Destination Cards Grid -->
+      <div id="destinations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- STEP 2: TRAVELER INFO & SEAT SELECTION     -->
+    <!-- ========================================== -->
+    <section id="section-step-2" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form & Seat Map Column -->
+        <div class="lg:col-span-8 space-y-6">
+          <!-- Traveler Information Form -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 luxury-card">
+            <div class="flex items-center justify-between border-b border-gold/30 pb-3 mb-5">
+              <div>
+                <span class="text-xs font-semibold text-gold-dark uppercase tracking-wider">Step 2 of 4</span>
+                <h2 class="text-2xl font-display font-bold text-royal">Traveler Information</h2>
+              </div>
+              <button onclick="switchStep(1)" class="text-xs font-semibold text-royal hover:underline">
+                Change Destination
+              </button>
+            </div>
+
+            <form id="booking-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-semibold text-royal mb-1">Full Name (First & Last Name) <span class="text-red-600">*</span></label>
+                <input id="input-fullname" type="text" placeholder="e.g., Alexander Sterling" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm" required />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-royal mb-1">National ID Number <span class="text-red-600">*</span></label>
+                <input id="input-idcard" type="text" placeholder="e.g., 123-45-6789" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm" required />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-royal mb-1">Passport / Visa Number <span class="text-red-600">*</span></label>
+                <input id="input-passport" type="text" placeholder="e.g., US9482716 / V-2026" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm" required />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-semibold text-royal mb-1">Residential Address <span class="text-red-600">*</span></label>
+                <textarea id="input-address" rows="2" placeholder="Street Address, City, State/Province, Postal Code, Country" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm" required></textarea>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-royal mb-1">Departure Date <span class="text-red-600">*</span></label>
+                <input id="input-depart-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm" required />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-royal mb-1">Return Date <span class="text-red-600">*</span></label>
+                <input id="input-return-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm" required />
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-royal mb-1">Number of Passengers</label>
+                <select id="input-passengers" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm font-medium">
+                  <option value="1" selected>1 Passenger</option>
+                  <option value="2">2 Passengers</option>
+                  <option value="3">3 Passengers</option>
+                  <option value="4">4 Passengers</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-royal mb-1">Cabin Class</label>
+                <select id="input-cabin" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold bg-ivory/40 text-sm font-medium">
+                  <option value="Economy" selected>Economy Class (Standard)</option>
+                  <option value="Business">Business Class (+$450 / passenger)</option>
+                  <option value="First Class">First Class (+$950 / passenger)</option>
+                </select>
+              </div>
+            </form>
+
+            <div class="mt-4 bg-gold-pale border border-gold/40 rounded-xl px-4 py-2.5 text-sm flex items-center justify-between">
+              <span class="text-royal font-medium">Calculated Trip Duration:</span>
+              <span id="calc-duration-text" class="font-bold text-royal">5 Days / 4 Nights</span>
+            </div>
+          </div>
+
+          <!-- Interactive Airplane Seat Map -->
+          <div class="bg-white rounded-2xl p-5 sm:p-6 luxury-card">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gold/30 pb-3 mb-4">
+              <div>
+                <h3 class="text-xl font-display font-bold text-royal">Interactive Airplane Seat Map</h3>
+                <p class="text-xs text-gray-600">Select an available seat below. Gray/red seats are already pre-occupied.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs bg-ivory px-3 py-2 rounded-xl border border-gold/30">
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-500 inline-block"></span> Available</span>
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-gold border border-gold-dark inline-block"></span> Selected</span>
+                <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-200 border border-rose-400 inline-block"></span> Occupied</span>
+              </div>
+            </div>
+
+            <div class="bg-ivory/80 border-2 border-gold/40 rounded-t-[3rem] rounded-b-2xl p-4 sm:p-5 max-w-md mx-auto">
+              <div class="text-center text-[11px] font-semibold text-royal/70 tracking-widest uppercase mb-3">
+                ▲ Front of Aircraft (Cockpit) ▲
+              </div>
+              <div class="text-center text-[11px] font-semibold text-royal mb-2 bg-royal-soft py-1 rounded-lg border border-royal/20">
+                First Class (Row 1) • Business Class (Row 2)
+              </div>
+              <div id="seat-map-premium" class="space-y-2 mb-4"></div>
+
+              <div class="text-center text-[11px] font-semibold text-emerald-800 mb-2 bg-emerald-50 py-1 rounded-lg border border-emerald-200">
+                Economy Cabin (Rows 3 – 7)
+              </div>
+              <div id="seat-map-economy" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Booking Summary Sidebar -->
+        <div class="lg:col-span-4">
+          <div class="bg-white rounded-2xl overflow-hidden luxury-card sticky top-6">
+            <div class="relative h-44 bg-royal-dark">
+              <img id="sidebar-city-img" src="" alt="Selected destination" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+              <div class="absolute bottom-3 left-4 right-4 text-white">
+                <div class="text-xs text-gold-light font-semibold uppercase tracking-wider" id="sidebar-country">China</div>
+                <div class="text-2xl font-display font-bold" id="sidebar-city">Beijing</div>
+              </div>
+            </div>
+
+            <div class="p-5 space-y-3 text-sm">
+              <h3 class="font-display font-bold text-royal text-lg border-b border-gold/30 pb-2">Live Booking Summary</h3>
+              <div class="flex justify-between gap-2">
+                <span class="text-gray-500">Travel Dates:</span>
+                <span id="sidebar-dates" class="font-semibold text-right">-</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-gray-500">Duration:</span>
+                <span id="sidebar-duration" class="font-semibold text-right">5 Days / 4 Nights</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-gray-500">Passengers:</span>
+                <span id="sidebar-passengers" class="font-semibold text-right">1 Passenger</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-gray-500">Cabin Class:</span>
+                <span id="sidebar-cabin" class="font-semibold text-royal text-right">Economy</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-gray-500">Selected Seat:</span>
+                <span id="sidebar-seat" class="font-bold text-royal-light text-right">3A</span>
+              </div>
+
+              <div class="border-t border-dashed border-gold/50 pt-3 space-y-1.5">
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Base Package:</span>
+                  <span id="sidebar-base-price">$1,290</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-600">Cabin Upgrade:</span>
+                  <span id="sidebar-upgrade-price">$0</span>
+                </div>
+                <div class="bg-royal text-gold-light rounded-xl p-3.5 flex justify-between items-center mt-2">
+                  <span class="font-semibold text-sm">Total Amount</span>
+                  <span id="sidebar-total-price" class="font-display font-bold text-2xl">$1,290</span>
+                </div>
+              </div>
+
+              <button onclick="goToPayment()" class="w-full py-3 rounded-xl font-semibold text-sm gold-btn mt-2">
+                Continue to Payment →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- STEP 3: PAYMENT (4 METHODS)                -->
+    <!-- ========================================== -->
+    <section id="section-step-3" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 luxury-card space-y-5">
+          <div class="border-b border-gold/30 pb-3">
+            <span class="text-xs font-semibold text-gold-dark uppercase tracking-wider">Step 3 of 4</span>
+            <h2 class="text-2xl font-display font-bold text-royal">Select Payment Method</h2>
+            <p class="text-sm text-gray-600">Choose your preferred secure checkout method below to complete your reservation.</p>
+          </div>
+
+          <!-- 4 Payment Method Tabs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="selectPaymentMethod('QR Code Payment')" data-pay="QR Code Payment" class="pay-btn p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="text-xl">📱</span>
+              <span class="text-xs font-semibold">QR Code<br/>Scan-to-Pay</span>
+            </button>
+            <button onclick="selectPaymentMethod('Credit / Debit Card')" data-pay="Credit / Debit Card" class="pay-btn p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="text-xl">💳</span>
+              <span class="text-xs font-semibold">Credit /<br/>Debit Card</span>
+            </button>
+            <button onclick="selectPaymentMethod('Mobile Banking')" data-pay="Mobile Banking" class="pay-btn p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="text-xl">🏦</span>
+              <span class="text-xs font-semibold">Mobile<br/>Banking</span>
+            </button>
+            <button onclick="selectPaymentMethod('E-Wallet / TrueMoney Wallet')" data-pay="E-Wallet / TrueMoney Wallet" class="pay-btn p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5">
+              <span class="text-xl">🧡</span>
+              <span class="text-xs font-semibold">E-Wallet /<br/>TrueMoney</span>
+            </button>
+          </div>
+
+          <!-- Panel 1: QR Code Payment -->
+          <div id="pay-panel-qr" class="pay-panel bg-ivory rounded-2xl p-5 border border-gold/40 flex flex-col sm:flex-row items-center gap-6">
+            <div class="bg-white p-3 rounded-2xl border-2 border-royal shadow-md text-center flex-shrink-0">
+              <div class="bg-[#113566] text-white text-[11px] font-bold py-1 px-3 rounded-t-lg mb-2 tracking-wide">
+                UNIVERSAL QR / PROMPTPAY
+              </div>
+              <canvas id="promptpay-qr-canvas" width="160" height="160" class="mx-auto rounded"></canvas>
+              <div class="text-[11px] text-gray-500 mt-2">Expires in <span id="qr-countdown" class="font-bold text-royal">14:59</span></div>
+            </div>
+            <div class="space-y-2 text-sm text-center sm:text-left">
+              <h3 class="font-display font-bold text-royal text-lg">Instant QR Code Payment</h3>
+              <p class="text-gray-600">Account Name: <strong class="text-royal">Travel — Luxury Journeys Ltd.</strong></p>
+              <p class="text-gray-600">Merchant ID: <strong class="text-royal">0105568001234</strong></p>
+              <div class="inline-block bg-gold-pale border border-gold px-4 py-2 rounded-xl mt-1">
+                <span class="text-xs text-gray-600">Amount Due: </span>
+                <span id="qr-amount-text" class="font-bold text-royal text-xl">$1,290</span>
+              </div>
+              <p class="text-xs text-emerald-700">✓ Scan with any banking app, then click "Confirm & Pay Now" below.</p>
+            </div>
+          </div>
+
+          <!-- Panel 2: Credit / Debit Card with Live Preview -->
+          <div id="pay-panel-card" class="pay-panel hidden bg-ivory rounded-2xl p-5 border border-gold/40 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+            <!-- Live Card Preview -->
+            <div class="royal-header-bg text-white rounded-2xl p-5 border-2 border-gold shadow-xl space-y-5 relative overflow-hidden">
+              <div class="flex justify-between items-center relative z-10">
+                <span class="text-xs uppercase tracking-widest text-gold-light font-semibold">Royal Gold Card</span>
+                <span class="text-lg">💳</span>
+              </div>
+              <div id="preview-card-number" class="font-mono text-lg sm:text-xl tracking-widest relative z-10">
+                •••• •••• •••• ••••
+              </div>
+              <div class="flex justify-between items-end text-xs relative z-10">
+                <div>
+                  <div class="text-ivory/70 uppercase text-[10px]">Cardholder Name</div>
+                  <div id="preview-card-holder" class="font-semibold uppercase tracking-wide">ALEXANDER STERLING</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-ivory/70 uppercase text-[10px]">Expires</div>
+                  <div id="preview-card-expiry" class="font-semibold">MM/YY</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Inputs -->
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-royal mb-1">Card Number</label>
+                <input id="card-number" type="text" maxlength="19" placeholder="4532 8890 1234 5678" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 bg-white focus:outline-none focus:ring-2 focus:ring-gold text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-royal mb-1">Cardholder Name</label>
+                <input id="card-holder" type="text" placeholder="Alexander Sterling" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 bg-white focus:outline-none focus:ring-2 focus:ring-gold text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-royal mb-1">Expiry (MM/YY)</label>
+                  <input id="card-expiry" type="text" maxlength="5" placeholder="08/29" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 bg-white focus:outline-none focus:ring-2 focus:ring-gold text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-royal mb-1">CVV</label>
+                  <input id="card-cvv" type="password" maxlength="4" placeholder="•••" class="w-full px-3.5 py-2.5 rounded-xl border border-gold/50 bg-white focus:outline-none focus:ring-2 focus:ring-gold text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Mobile Banking -->
+          <div id="pay-panel-mobile" class="pay-panel hidden bg-ivory rounded-2xl p-5 border border-gold/40 space-y-4">
+            <h3 class="font-display font-bold text-royal text-lg">Select Your Bank for Transfer</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-gold/40 bg-white cursor-pointer hover:border-royal">
+                <input type="radio" name="bank-choice" value="Chase Bank" checked class="accent-royal w-4 h-4" />
+                <div>
+                  <div class="font-semibold text-sm text-blue-900">Chase Bank</div>
+                  <div class="text-xs text-gray-500">Acct: 8801-2345-9900</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-gold/40 bg-white cursor-pointer hover:border-royal">
+                <input type="radio" name="bank-choice" value="Citibank" class="accent-royal w-4 h-4" />
+                <div>
+                  <div class="font-semibold text-sm text-sky-700">Citibank</div>
+                  <div class="text-xs text-gray-500">Acct: 4410-8821-3340</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-gold/40 bg-white cursor-pointer hover:border-royal">
+                <input type="radio" name="bank-choice" value="HSBC" class="accent-royal w-4 h-4" />
+                <div>
+                  <div class="font-semibold text-sm text-red-700">HSBC</div>
+                  <div class="text-xs text-gray-500">Acct: 0019-5567-2201</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-gold/40 bg-white cursor-pointer hover:border-royal">
+                <input type="radio" name="bank-choice" value="Bangkok Bank" class="accent-royal w-4 h-4" />
+                <div>
+                  <div class="font-semibold text-sm text-indigo-900">Bangkok Bank</div>
+                  <div class="text-xs text-gray-500">Acct: 321-6-54987-0</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-gold/40 bg-white cursor-pointer hover:border-royal">
+                <input type="radio" name="bank-choice" value="Kasikornbank (KBank)" class="accent-royal w-4 h-4" />
+                <div>
+                  <div class="font-semibold text-sm text-emerald-800">Kasikornbank (KBank)</div>
+                  <div class="text-xs text-gray-500">Acct: 123-4-56789-0</div>
+                </div>
+              </label>
+              <label class="flex items-center gap-3 p-3 rounded-xl border border-gold/40 bg-white cursor-pointer hover:border-royal">
+                <input type="radio" name="bank-choice" value="SCB (Siam Commercial Bank)" class="accent-royal w-4 h-4" />
+                <div>
+                  <div class="font-semibold text-sm text-purple-800">SCB (Siam Commercial Bank)</div>
+                  <div class="text-xs text-gray-500">Acct: 456-7-89012-3</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Panel 4: E-Wallet / TrueMoney Wallet -->
+          <div id="pay-panel-wallet" class="pay-panel hidden bg-ivory rounded-2xl p-5 border border-gold/40 space-y-3">
+            <h3 class="font-display font-bold text-orange-600 text-lg">E-Wallet / TrueMoney Wallet</h3>
+            <p class="text-sm text-gray-600">Enter the mobile number linked to your E-Wallet or TrueMoney Wallet account to authorize payment.</p>
+            <div class="max-w-sm">
+              <label class="block text-xs font-semibold text-royal mb-1">Registered Mobile Number</label>
+              <input id="wallet-phone" type="tel" maxlength="15" placeholder="+66 81 234 5678" class="w-full px-3.5 py-2.5 rounded-xl border border-orange-300 bg-white focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm" />
+            </div>
+            <p class="text-xs text-gray-500">A verification prompt will be simulated upon clicking "Confirm & Pay Now".</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="switchStep(2)" class="px-5 py-3 rounded-xl text-sm font-semibold border border-royal/30 text-royal hover:bg-royal-soft transition">
+              ← Back to Traveler Info
+            </button>
+            <button onclick="confirmPayment()" class="flex-grow py-3.5 px-6 rounded-xl text-base font-bold gold-btn">
+              ✓ Confirm & Pay Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Payment Order Summary -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 sm:p-6 luxury-card h-fit space-y-4">
+          <h3 class="font-display font-bold text-royal text-lg border-b border-gold/30 pb-2">Order Summary</h3>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex justify-between gap-2"><span class="text-gray-500">Destination:</span><span id="pay-sum-city" class="font-semibold text-royal text-right">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-gray-500">Traveler:</span><span id="pay-sum-name" class="font-semibold text-right">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-gray-500">Dates:</span><span id="pay-sum-dates" class="font-semibold text-right">-</span></div>
+            <div class="flex justify-between gap-2"><span class="text-gray-500">Cabin / Seat:</span><span id="pay-sum-seat" class="font-semibold text-royal text-right">-</span></div>
+            <div class="border-t border-dashed border-gold/50 pt-2 flex justify-between"><span class="text-gray-600">Base Package:</span><span id="pay-sum-base">$0</span></div>
+            <div class="flex justify-between"><span class="text-gray-600">Cabin Upgrade:</span><span id="pay-sum-upgrade">$0</span></div>
+            <div class="bg-royal text-gold-light rounded-xl p-3.5 flex justify-between items-center mt-2">
+              <span class="font-semibold text-sm">Total Due</span>
+              <span id="pay-sum-total" class="font-display font-bold text-2xl">$0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- STEP 4: RECEIPT, TICKETS & GOOGLE SHEETS TABLE             -->
+    <!-- ========================================================== -->
+    <section id="section-step-4" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-3 luxury-card flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchDocTab('receipt')" id="doc-tab-receipt" class="doc-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            1. Official Receipt
+          </button>
+          <button onclick="switchDocTab('ticket')" id="doc-tab-ticket" class="doc-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            2. Physical Boarding Pass
+          </button>
+          <button onclick="switchDocTab('eticket')" id="doc-tab-eticket" class="doc-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            3. Mobile E-Ticket
+          </button>
+          <button onclick="switchDocTab('sheet')" id="doc-tab-sheet" class="doc-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border">
+            4. Google Sheets Data Table
+          </button>
+        </div>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold royal-btn">
+          🖨️ Print / Save PDF
+        </button>
+      </div>
+
+      <!-- Sub-tab 1: Official Receipt -->
+      <div id="doc-panel-receipt" class="doc-panel print-area bg-white rounded-2xl p-6 sm:p-8 luxury-card max-w-3xl mx-auto space-y-5">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-gold pb-4 gap-3">
+          <div>
+            <h2 class="text-2xl font-display font-bold text-royal">Official Receipt / Invoice</h2>
+            <p class="text-sm text-gray-600">Travel — Luxury Journeys International Ltd.</p>
+            <p class="text-xs text-gray-500">Tax ID: 0105568001234 • concierge@travelluxury.example</p>
+          </div>
+          <div class="text-left sm:text-right bg-gold-pale px-4 py-2.5 rounded-xl border border-gold/50">
+            <div class="text-xs text-royal/70 uppercase tracking-wider">Receipt Number</div>
+            <div id="rc-number" class="font-bold text-royal text-base">-</div>
+            <div id="rc-date" class="text-xs text-gray-600 mt-0.5">-</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-ivory/70 p-4 rounded-xl border border-gold/30">
+          <div><span class="text-gray-500">Passenger:</span> <strong id="rc-name" class="text-royal">-</strong></div>
+          <div><span class="text-gray-500">National ID:</span> <strong id="rc-idcard">-</strong></div>
+          <div><span class="text-gray-500">Passport / Visa:</span> <strong id="rc-passport">-</strong></div>
+          <div><span class="text-gray-500">Booking PNR:</span> <strong id="rc-pnr" class="text-royal">-</strong></div>
+          <div class="sm:col-span-2"><span class="text-gray-500">Address:</span> <span id="rc-address">-</span></div>
+        </div>
+
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-royal text-gold-light">
+              <th class="text-left p-3 rounded-tl-xl">Description</th>
+              <th class="text-center p-3">Details</th>
+              <th class="text-right p-3 rounded-tr-xl">Amount (USD)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gold/30">
+            <tr>
+              <td class="p-3 font-medium">Luxury Tour & Round-Trip Flight Package</td>
+              <td id="rc-trip-detail" class="p-3 text-center text-gray-600">-</td>
+              <td id="rc-base-price" class="p-3 text-right">$0</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-medium">Cabin Class Upgrade & Seat Reservation</td>
+              <td id="rc-seat-detail" class="p-3 text-center text-gray-600">-</td>
+              <td id="rc-upgrade-price" class="p-3 text-right">$0</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="bg-gold-pale font-bold text-royal text-base">
+              <td colspan="2" class="p-3 rounded-bl-xl">Total Paid (Method: <span id="rc-pay-method">-</span>)</td>
+              <td id="rc-total-price" class="p-3 text-right rounded-br-xl">$0</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="text-center text-xs text-gray-500 pt-2">
+          Thank you for choosing Travel — Luxury Journeys. We wish you an unforgettable voyage.
+        </div>
+      </div>
+
+      <!-- Sub-tab 2: Physical Boarding Pass -->
+      <div id="doc-panel-ticket" class="doc-panel hidden print-area max-w-4xl mx-auto">
+        <div class="relative bg-white rounded-2xl overflow-hidden border-2 border-gold shadow-xl flex flex-col md:flex-row">
+          <div class="ticket-notch-left hidden md:block"></div>
+          <div class="ticket-notch-right hidden md:block"></div>
+
+          <div class="flex-grow">
+            <div class="royal-header-bg px-6 py-4 flex items-center justify-between text-white border-b-2 border-gold">
+              <div class="relative z-10">
+                <div class="text-xs text-gold-light font-semibold tracking-widest uppercase">Boarding Pass</div>
+                <div class="text-xl font-display font-bold">Travel — Luxury Journeys</div>
+              </div>
+              <div class="text-right relative z-10">
+                <div class="text-[11px] text-ivory/80 uppercase">Cabin</div>
+                <div id="tk-class" class="font-bold text-gold-light">-</div>
+              </div>
+            </div>
+
+            <div class="p-6 flex flex-col sm:flex-row gap-5 items-center">
+              <img id="tk-thumb" src="" alt="Destination" class="w-28 h-28 rounded-xl object-cover border-2 border-gold flex-shrink-0" />
+              <div class="flex-grow w-full space-y-4">
+                <div class="flex items-center justify-between gap-4 border-b border-dashed border-gold/50 pb-3">
+                  <div>
+                    <div class="text-xs text-gray-500">FROM</div>
+                    <div class="text-2xl font-display font-bold text-royal">INTL</div>
+                    <div class="text-xs text-gray-500">International Hub</div>
+                  </div>
+                  <div class="flex-grow text-center">
+                    <div class="text-xs text-gold-dark font-semibold mb-1">FLIGHT TL-888</div>
+                    <div class="flex items-center justify-center gap-2 text-royal">
+                      <span class="h-px flex-grow bg-gold"></span>
+                      <span>✈</span>
+                      <span class="h-px flex-grow bg-gold"></span>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs text-gray-500">TO</div>
+                    <div id="tk-dest-city" class="text-2xl font-display font-bold text-royal">-</div>
+                    <div id="tk-dest-country" class="text-xs text-gray-500">-</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+                  <div><div class="text-[11px] text-gray-500">PASSENGER</div><div id="tk-name" class="font-bold text-royal truncate">-</div></div>
+                  <div><div class="text-[11px] text-gray-500">PASSPORT / PNR</div><div id="tk-passport" class="font-bold truncate">-</div></div>
+                  <div><div class="text-[11px] text-gray-500">DEPART / BOARD</div><div id="tk-depart" class="font-bold">-</div></div>
+                  <div><div class="text-[11px] text-gray-500">GATE / SEAT</div><div class="font-bold text-royal-light">G7 / <span id="tk-seat">-</span></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="md:w-56 bg-gold-pale border-t-2 md:border-t-0 md:border-l-2 border-dashed border-gold p-5 flex flex-col justify-between items-center text-center">
+            <div class="w-full">
+              <div class="text-xs font-bold text-royal border-b border-gold/40 pb-2 mb-3 uppercase">Passenger Stub</div>
+              <div class="text-[11px] text-gray-500 uppercase">PNR Code</div>
+              <div id="tk-stub-code" class="font-bold text-royal text-lg mb-2">-</div>
+              <div class="text-[11px] text-gray-500 uppercase">Seat</div>
+              <div id="tk-stub-seat" class="font-bold text-royal-light text-2xl">-</div>
+            </div>
+            <div class="w-full mt-4 bg-white p-2 rounded-lg border border-gold/40">
+              <svg viewBox="0 0 180 40" class="w-full h-9">
+                <rect x="2" y="2" width="3" height="36" fill="#261415"/>
+                <rect x="8" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="13" y="2" width="5" height="36" fill="#261415"/>
+                <rect x="22" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="28" y="2" width="4" height="36" fill="#261415"/>
+                <rect x="36" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="42" y="2" width="6" height="36" fill="#261415"/>
+                <rect x="52" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="58" y="2" width="4" height="36" fill="#261415"/>
+                <rect x="66" y="2" width="3" height="36" fill="#261415"/>
+                <rect x="74" y="2" width="5" height="36" fill="#261415"/>
+                <rect x="84" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="90" y="2" width="4" height="36" fill="#261415"/>
+                <rect x="98" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="104" y="2" width="6" height="36" fill="#261415"/>
+                <rect x="115" y="2" width="3" height="36" fill="#261415"/>
+                <rect x="122" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="128" y="2" width="5" height="36" fill="#261415"/>
+                <rect x="137" y="2" width="3" height="36" fill="#261415"/>
+                <rect x="145" y="2" width="4" height="36" fill="#261415"/>
+                <rect x="154" y="2" width="2" height="36" fill="#261415"/>
+                <rect x="160" y="2" width="5" height="36" fill="#261415"/>
+                <rect x="169" y="2" width="3" height="36" fill="#261415"/>
+                <rect x="175" y="2" width="2" height="36" fill="#261415"/>
+              </svg>
+              <div class="text-[9px] tracking-widest text-gray-500 mt-1">BOARDING TIME 08:30 AM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3: Mobile E-Ticket -->
+      <div id="doc-panel-eticket" class="doc-panel hidden print-area max-w-sm mx-auto">
+        <div class="bg-white rounded-[2rem] overflow-hidden border-4 border-royal shadow-2xl">
+          <div class="royal-header-bg p-5 text-center text-white border-b-2 border-gold">
+            <div class="text-xs text-gold-light font-semibold uppercase tracking-widest relative z-10">Mobile E-Ticket</div>
+            <div class="text-lg font-display font-bold mt-0.5 relative z-10">Travel — Luxury Journeys</div>
+          </div>
+          <div class="p-5 space-y-4">
+            <div class="flex justify-between items-center bg-gold-pale p-3 rounded-xl border border-gold/50">
+              <div>
+                <div class="text-[11px] text-gray-500 uppercase">Booking PNR</div>
+                <div id="etk-code" class="font-bold text-royal text-base">-</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Confirmed</span>
+            </div>
+
+            <div class="text-center py-1">
+              <div class="text-xs text-gray-500 uppercase">Route</div>
+              <div class="text-xl font-display font-bold text-royal mt-0.5">INTL ✈ <span id="etk-city">-</span></div>
+              <div id="etk-dates" class="text-xs text-gray-600 mt-1">-</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs bg-ivory p-3.5 rounded-xl border border-gold/30">
+              <div><span class="text-gray-500 block">Passenger</span><strong id="etk-name" class="text-royal text-sm">-</strong></div>
+              <div><span class="text-gray-500 block">Seat / Cabin</span><strong id="etk-seat" class="text-royal-light text-sm">-</strong></div>
+              <div><span class="text-gray-500 block">Passport / Visa</span><strong id="etk-passport" class="text-sm">-</strong></div>
+              <div><span class="text-gray-500 block">Gate / Time</span><strong class="text-sm">Gate 7 • 08:30</strong></div>
+            </div>
+
+            <div class="text-center pt-1">
+              <canvas id="eticket-qr-canvas" width="130" height="130" class="mx-auto border border-gold/40 rounded-xl p-1 bg-white"></canvas>
+              <p class="text-[11px] text-gray-500 mt-2">Present this QR code at the boarding gate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab 4: Google Sheets Data Table -->
+      <div id="doc-panel-sheet" class="doc-panel hidden print-area bg-white rounded-2xl overflow-hidden luxury-card">
+        <div class="p-4 sm:p-5 bg-emerald-50 border-b border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display font-bold text-emerald-900 text-lg">Google Sheets Data Table</h3>
+            <p class="text-xs text-emerald-700">All reservations are stored below in spreadsheet format. Copy directly or export as CSV for Google Sheets.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="copySheetTable()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-emerald-800 border border-emerald-400 hover:bg-emerald-100 transition">
+              📋 Copy Table
+            </button>
+            <button onclick="exportToCSV()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition shadow">
+              ⬇ Export CSV for Google Sheets
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm sheet-table border-collapse">
+            <thead>
+              <tr>
+                <th class="p-2.5">Booking ID</th>
+                <th class="p-2.5">Full Name</th>
+                <th class="p-2.5">National ID</th>
+                <th class="p-2.5">Passport / Visa</th>
+                <th class="p-2.5">Address</th>
+                <th class="p-2.5">Destination</th>
+                <th class="p-2.5">Departure</th>
+                <th class="p-2.5">Return</th>
+                <th class="p-2.5 text-center">Days</th>
+                <th class="p-2.5">Cabin</th>
+                <th class="p-2.5 text-center">Seat</th>
+                <th class="p-2.5">Payment Method</th>
+                <th class="p-2.5 text-right">Total Amount</th>
+                <th class="p-2.5 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="sheet-table-body" class="bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-royal-dark text-ivory/80 border-t-2 border-gold py-5 px-4 text-center text-xs no-print mt-10">
+    <p class="font-display text-gold-light font-semibold text-sm mb-1">Travel — Luxury Journeys</p>
+    <p>© 2026 Travel — Luxury Journeys. All rights reserved. Complete English Edition.</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. Destinations Data (Pure Scenic & Architecture Photography)
+    // =========================================================================
+    const destinations = [
+      {
+        id: 'beijing',
+        country: 'China',
+        city: 'Beijing',
+        region: 'Municipality',
+        landmarks: 'Forbidden City & Great Wall',
+        note: 'Cultural capital of China and a premier residence hub for top-tier actors and filmmakers.',
+        duration: '5 Days / 4 Nights',
+        price: 1290,
+        image: 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'shanghai',
+        country: 'China',
+        city: 'Shanghai',
+        region: 'Municipality',
+        landmarks: 'The Bund & Pudong Skyline',
+        note: 'Global fashion and entertainment metropolis featured in countless blockbuster dramas.',
+        duration: '5 Days / 4 Nights',
+        price: 1350,
+        image: 'https://images.unsplash.com/photo-1474181487882-5abf3f0ba6c2?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'chengdu',
+        country: 'China',
+        city: 'Chengdu',
+        region: 'Sichuan Province',
+        landmarks: 'Panda Base & Jinli Ancient Street',
+        note: 'Sichuan is home and creative hub to celebrated stars such as Zhao Lusi, Li Yifeng, and Wu Lei.',
+        duration: '5 Days / 4 Nights',
+        price: 1120,
+        image: 'https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'hangzhou',
+        country: 'China',
+        city: 'Hangzhou',
+        region: 'Zhejiang Province',
+        landmarks: 'West Lake & Leifeng Pagoda',
+        note: 'Zhejiang is home to Hengdian World Studios and acclaimed stars such as Zhou Xun and Tang Wei.',
+        duration: '4 Days / 3 Nights',
+        price: 1180,
+        image: 'https://images.unsplash.com/photo-1583248369069-9d91f1640fe6?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'xian',
+        country: 'China',
+        city: "Xi'an",
+        region: 'Shaanxi Province',
+        landmarks: 'Terracotta Warriors & Ancient City Wall',
+        note: 'Historic Shaanxi capital linked to renowned screen stars such as Jing Tian and Zhang Jiayi.',
+        duration: '5 Days / 4 Nights',
+        price: 1090,
+        image: 'https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'guangzhou',
+        country: 'China',
+        city: 'Guangzhou',
+        region: 'Guangdong Province',
+        landmarks: 'Canton Tower & Pearl River',
+        note: 'Guangdong is a major southern media hub connecting Hong Kong and mainland stars like Zhong Chuxi.',
+        duration: '4 Days / 3 Nights',
+        price: 980,
+        image: 'https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'chongqing',
+        country: 'China',
+        city: 'Chongqing',
+        region: 'Municipality',
+        landmarks: 'Hongyadong & Cyberpunk Skyline',
+        note: 'Dramatic cliffside cityscape known worldwide for its glowing riverfront architecture.',
+        duration: '4 Days / 3 Nights',
+        price: 1050,
+        image: 'https://images.unsplash.com/photo-1513415277900-a62401e19be4?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'seoul',
+        country: 'South Korea',
+        city: 'Seoul',
+        region: 'Capital Region',
+        landmarks: 'Gyeongbokgung Palace & Namsan Tower',
+        note: 'Timeless royal palaces blending seamlessly with modern skyline views.',
+        duration: '5 Days / 4 Nights',
+        price: 1220,
+        image: 'https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'tokyo',
+        country: 'Japan',
+        city: 'Tokyo',
+        region: 'Kanto Region',
+        landmarks: 'Senso-ji Temple & Mt. Fuji View',
+        note: 'Iconic shrines, serene gardens, and unforgettable views of majestic Mount Fuji.',
+        duration: '6 Days / 5 Nights',
+        price: 1680,
+        image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'phuket',
+        country: 'Thailand',
+        city: 'Phuket / Krabi',
+        region: 'Southern Sea',
+        landmarks: 'Maya Bay & Turquoise Coast',
+        note: 'Limestone cliffs rising above crystal-clear Andaman waters and white sand beaches.',
+        duration: '4 Days / 3 Nights',
+        price: 690,
+        image: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        id: 'chiangmai',
+        country: 'Thailand',
+        city: 'Chiang Mai',
+        region: 'Northern Mountains',
+        landmarks: 'Doi Suthep & Misty Mountains',
+        note: 'Golden hilltop temples surrounded by serene emerald highlands and morning mist.',
+        duration: '4 Days / 3 Nights',
+        price: 580,
+        image: 'https://images.unsplash.com/photo-1598935898639-81586f7d2129?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    // Graceful Scenic SVG Postcard Fallback
+    function createFallbackSVG(city, country) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5A080C"/>
+              <stop offset="50%" stop-color="#7A0C12"/>
+              <stop offset="100%" stop-color="#9B111E"/>
+            </linearGradient>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#D4AF37"/>
+              <stop offset="50%" stop-color="#F5D76E"/>
+              <stop offset="100%" stop-color="#A67C00"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#bg)"/>
+          <circle cx="640" cy="140" r="80" fill="url(#g)" opacity="0.22"/>
+          <path d="M0 370 Q 180 260 360 340 T 800 300 L 800 500 L 0 500 Z" fill="#3D0508" opacity="0.65"/>
+          <path d="M0 410 Q 250 320 500 390 T 800 360 L 800 500 L 0 500 Z" fill="#260305" opacity="0.85"/>
+          <rect x="24" y="24" width="752" height="452" rx="18" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.7"/>
+          <text x="400" y="210" text-anchor="middle" fill="#F5D76E" font-family="sans-serif" font-size="24" font-weight="bold">${country.toUpperCase()}</text>
+          <text x="400" y="275" text-anchor="middle" fill="#FFFFFF" font-family="serif" font-size="52" font-weight="bold">${city}</text>
+          <text x="400" y="325" text-anchor="middle" fill="#FDF7E2" font-family="sans-serif" font-size="18" opacity="0.9">Travel — Luxury Journeys</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // State
+    let currentStep = 1;
+    let currentFilter = 'All';
+    let selectedCity = destinations[0];
+    let selectedSeat = '3A';
+    let selectedPaymentMethod = 'QR Code Payment';
+    let editingCityId = null;
+    let customImages = {};
+    let qrTimerInterval = null;
+
+    // Pre-occupied seats on the aircraft
+    const occupiedSeats = new Set(['1A', '1D', '2B', '3C', '4B', '4D', '5A', '6C', '6D', '7B']);
+
+    // Stored bookings for Google Sheets Data Table
+    let bookingsList = [
+      {
+        bookingId: 'PNR-904218',
+        receiptNo: 'REC-2026-001',
+        fullname: 'Victoria Sterling',
+        idcard: '449-82-1104',
+        passport: 'UK7729104',
+        address: '24 Kensington Gardens, London, UK',
+        destination: 'Chengdu, China',
+        departDate: '2026-12-22',
+        returnDate: '2026-12-27',
+        days: 5,
+        cabin: 'Business',
+        seat: '2A',
+        paymentMethod: 'Credit / Debit Card',
+        basePrice: 1120,
+        upgradeFee: 450,
+        totalAmount: 1570,
+        status: 'Paid',
+        cityId: 'chengdu',
+        cityName: 'Chengdu',
+        countryName: 'China'
+      }
+    ];
+    let latestBooking = bookingsList[0];
+
+    // Toast helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error' ? 'bg-red-900 border-red-400' : 'bg-royal-dark border-gold';
+      el.className = `${colors} text-white border px-4 py-3 rounded-xl shadow-xl text-sm flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✨'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function getCityImage(cityObj) {
+      return customImages[cityObj.id] || cityObj.image;
+    }
+
+    function getCabinUpgradePerPax(cabin) {
+      if (cabin === 'Business') return 450;
+      if (cabin === 'First Class') return 950;
+      return 0;
+    }
+
+    function calculatePricing() {
+      const pax = Number(document.getElementById('input-passengers').value || 1);
+      const cabin = document.getElementById('input-cabin').value || 'Economy';
+      const base = (selectedCity ? selectedCity.price : 0) * pax;
+      const upgrade = getCabinUpgradePerPax(cabin) * pax;
+      return { pax, cabin, base, upgrade, total: base + upgrade };
+    }
+
+    // Step Switcher
+    function switchStep(step) {
+      currentStep = step;
+      document.getElementById('progress-bar-fill').style.width = `${step * 25}%`;
+      for (let i = 1; i <= 4; i++) {
+        const sec = document.getElementById(`section-step-${i}`);
+        const nav = document.getElementById(`nav-step-${i}`);
+        const num = nav.querySelector('.step-num');
+        if (i === step) {
+          sec.classList.remove('hidden');
+          nav.className = 'step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition border bg-gold text-royal-dark border-gold-light shadow';
+          num.className = 'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold step-num bg-royal text-gold-light';
+        } else {
+          sec.classList.add('hidden');
+          nav.className = 'step-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition border bg-royal/50 text-ivory/90 border-gold/25 hover:bg-royal-light';
+          num.className = 'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold step-num bg-royal-dark text-gold-light';
+        }
+      }
+      updateSummaries();
+      if (step === 3) {
+        drawQRCode('promptpay-qr-canvas', `TRAVEL-PAY:${calculatePricing().total}:${selectedCity.city}`);
+        startQrTimer();
+      }
+      if (step === 4) {
+        renderDocuments(latestBooking);
+        renderSheetTable();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Step 1: Render Destinations
+    function filterCountry(country) {
+      currentFilter = country;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === country) {
+          btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold bg-royal text-gold-light';
+        } else {
+          btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border border-gold/40 bg-gold-pale text-royal hover:bg-gold-light/40';
+        }
+      });
+      renderDestinations();
+    }
+
+    function renderDestinations() {
+      const grid = document.getElementById('destinations-grid');
+      const items = currentFilter === 'All'
+        ? destinations
+        : destinations.filter(d => d.country === currentFilter);
+
+      grid.innerHTML = items.map(item => {
+        const isSelected = selectedCity && selectedCity.id === item.id;
+        const imgUrl = getCityImage(item);
+        const fallback = createFallbackSVG(item.city, item.country);
+        return `
+          <article class="bg-white rounded-2xl overflow-hidden luxury-card flex flex-col transition duration-200 ${isSelected ? 'ring-2 ring-gold shadow-xl' : 'hover:-translate-y-1'}">
+            <div class="relative h-52 bg-royal-dark overflow-hidden group">
+              <img
+                src="${imgUrl}"
+                alt="${item.city}, ${item.country} landmark"
+                onerror="this.onerror=null; this.src='${fallback}';"
+                class="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+              <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-royal/90 text-gold-light text-xs font-semibold border border-gold/60 backdrop-blur-sm">
+                ${item.country}
+              </span>
+              <button onclick="openImageModal('${item.id}')" class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-white/95 hover:bg-gold-pale text-royal text-xs font-semibold shadow-md transition">
+                🖼️ Change Image
+              </button>
+              <div class="absolute bottom-3 left-3 right-3 text-white">
+                <h3 class="text-xl font-display font-bold drop-shadow">${item.city} <span class="text-xs font-sans font-normal text-gold-light">(${item.region})</span></h3>
+                <p class="text-xs text-ivory/95 truncate">📍 ${item.landmarks}</p>
+              </div>
+            </div>
+            <div class="p-4 flex flex-col flex-grow justify-between gap-3">
+              <p class="text-xs text-gray-600 bg-ivory p-2.5 rounded-xl border border-gold/25 leading-relaxed">
+                ✨ ${item.note}
+              </p>
+              <div class="flex items-center justify-between pt-2 border-t border-gold/25">
+                <div>
+                  <div class="text-[11px] text-gray-500">${item.duration}</div>
+                  <div class="text-lg font-display font-bold text-royal">$${item.price.toLocaleString()} <span class="text-xs font-sans font-normal text-gray-500">USD</span></div>
+                </div>
+                <button onclick="chooseCity('${item.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${isSelected ? 'gold-btn' : 'royal-btn'}">
+                  ${isSelected ? '✓ Selected' : 'Select Destination →'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function chooseCity(id) {
+      selectedCity = destinations.find(d => d.id === id);
+      renderDestinations();
+      updateSummaries();
+      showToast(`Selected ${selectedCity.city}, ${selectedCity.country}.`);
+      setTimeout(() => switchStep(2), 400);
+    }
+
+    // Custom Image Modal Logic
+    function openImageModal(cityId) {
+      editingCityId = cityId;
+      const city = destinations.find(d => d.id === cityId);
+      document.getElementById('modal-city-name').textContent = `${city.city}, ${city.country}`;
+      document.getElementById('modal-file-input').value = '';
+      document.getElementById('modal-url-input').value = '';
+      const modal = document.getElementById('image-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('image-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingCityId = null;
+    }
+
+    function saveCustomCityImage() {
+      if (!editingCityId) return;
+      const fileInput = document.getElementById('modal-file-input');
+      const urlInput = document.getElementById('modal-url-input').value.trim();
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          customImages[editingCityId] = e.target.result;
+          renderDestinations();
+          updateSummaries();
+          closeImageModal();
+          showToast('Destination image updated from your device.');
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      } else if (urlInput) {
+        customImages[editingCityId] = urlInput;
+        renderDestinations();
+        updateSummaries();
+        closeImageModal();
+        showToast('Destination image updated from URL.');
+      } else {
+        showToast('Please select a file or paste an image URL first.', 'error');
+      }
+    }
+
+    function resetCityImage() {
+      if (editingCityId && customImages[editingCityId]) {
+        delete customImages[editingCityId];
+        renderDestinations();
+        updateSummaries();
+        showToast('Default destination image restored.');
+      }
+      closeImageModal();
+    }
+
+    // Step 2: Seat Map & Dates
+    function renderSeatMap() {
+      const premium = document.getElementById('seat-map-premium');
+      const economy = document.getElementById('seat-map-economy');
+      const cols = ['A', 'B', 'AISLE', 'C', 'D'];
+
+      const buildRow = (row) => `
+        <div class="grid grid-cols-5 gap-2 items-center text-center">
+          ${cols.map(col => {
+            if (col === 'AISLE') return `<div class="text-[11px] font-bold text-gray-400">${row}</div>`;
+            const id = `${row}${col}`;
+            const isOccupied = occupiedSeats.has(id);
+            const isSelected = selectedSeat === id;
+            let cls = 'bg-emerald-50 border-emerald-500 text-emerald-800 hover:bg-emerald-200 cursor-pointer';
+            if (isOccupied) cls = 'bg-rose-200 border-rose-400 text-rose-800/70 cursor-not-allowed';
+            else if (isSelected) cls = 'bg-gold border-gold-dark text-royal-dark font-bold shadow-md scale-105';
+            return `<button type="button" ${isOccupied ? 'disabled title="Occupied"' : `onclick="selectSeat('${id}', ${row})"`} class="py-2 rounded-lg border text-xs font-semibold transition ${cls}">${id}</button>`;
+          }).join('')}
+        </div>`;
+
+      premium.innerHTML = [1, 2].map(buildRow).join('');
+      economy.innerHTML = [3, 4, 5, 6, 7].map(buildRow).join('');
+    }
+
+    function selectSeat(seatId, row) {
+      selectedSeat = seatId;
+      const cabinSelect = document.getElementById('input-cabin');
+      if (row === 1) cabinSelect.value = 'First Class';
+      else if (row === 2) cabinSelect.value = 'Business';
+      else cabinSelect.value = 'Economy';
+      renderSeatMap();
+      updateSummaries();
+    }
+
+    function initDates() {
+      const today = new Date();
+      const dep = new Date(today);
+      dep.setDate(today.getDate() + 10);
+      const ret = new Date(dep);
+      ret.setDate(dep.getDate() + 4);
+      const fmt = d => d.toISOString().split('T')[0];
+
+      document.getElementById('input-depart-date').value = fmt(dep);
+      document.getElementById('input-return-date').value = fmt(ret);
+      ['input-depart-date', 'input-return-date', 'input-passengers', 'input-cabin', 'input-fullname'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateSummaries);
+        document.getElementById(id).addEventListener('input', updateSummaries);
+      });
+    }
+
+    function getTripDays() {
+      const d1 = document.getElementById('input-depart-date').value;
+      const d2 = document.getElementById('input-return-date').value;
+      if (!d1 || !d2) return 5;
+      const diff = Math.round((new Date(d2) - new Date(d1)) / (1000 * 60 * 60 * 24));
+      return diff >= 1 ? diff + 1 : 1;
+    }
+
+    function updateSummaries() {
+      const { pax, cabin, base, upgrade, total } = calculatePricing();
+      const days = getTripDays();
+      const nights = Math.max(days - 1, 0);
+      const dep = document.getElementById('input-depart-date').value || '-';
+      const ret = document.getElementById('input-return-date').value || '-';
+
+      document.getElementById('header-selected-city').textContent = `${selectedCity.city}, ${selectedCity.country}`;
+      document.getElementById('header-total-price').textContent = `$${total.toLocaleString()}`;
+
+      document.getElementById('calc-duration-text').textContent = `${days} Days / ${nights} Nights`;
+
+      // Sidebar
+      const sideImg = document.getElementById('sidebar-city-img');
+      sideImg.src = getCityImage(selectedCity);
+      sideImg.onerror = () => { sideImg.onerror = null; sideImg.src = createFallbackSVG(selectedCity.city, selectedCity.country); };
+      document.getElementById('sidebar-country').textContent = selectedCity.country;
+      document.getElementById('sidebar-city').textContent = selectedCity.city;
+      document.getElementById('sidebar-dates').textContent = `${dep} to ${ret}`;
+      document.getElementById('sidebar-duration').textContent = `${days} Days / ${nights} Nights`;
+      document.getElementById('sidebar-passengers').textContent = `${pax} ${pax > 1 ? 'Passengers' : 'Passenger'}`;
+      document.getElementById('sidebar-cabin').textContent = cabin;
+      document.getElementById('sidebar-seat').textContent = selectedSeat;
+      document.getElementById('sidebar-base-price').textContent = `$${base.toLocaleString()}`;
+      document.getElementById('sidebar-upgrade-price').textContent = `$${upgrade.toLocaleString()}`;
+      document.getElementById('sidebar-total-price').textContent = `$${total.toLocaleString()}`;
+
+      // Payment summary
+      document.getElementById('pay-sum-city').textContent = `${selectedCity.city}, ${selectedCity.country}`;
+      document.getElementById('pay-sum-name').textContent = document.getElementById('input-fullname').value.trim() || 'Guest Traveler';
+      document.getElementById('pay-sum-dates').textContent = `${dep} → ${ret}`;
+      document.getElementById('pay-sum-seat').textContent = `${cabin} • ${selectedSeat}`;
+      document.getElementById('pay-sum-base').textContent = `$${base.toLocaleString()}`;
+      document.getElementById('pay-sum-upgrade').textContent = `$${upgrade.toLocaleString()}`;
+      document.getElementById('pay-sum-total').textContent = `$${total.toLocaleString()}`;
+      document.getElementById('qr-amount-text').textContent = `$${total.toLocaleString()}`;
+    }
+
+    function goToPayment() {
+      const fullname = document.getElementById('input-fullname').value.trim();
+      const idcard = document.getElementById('input-idcard').value.trim();
+      const passport = document.getElementById('input-passport').value.trim();
+      const address = document.getElementById('input-address').value.trim();
+      if (!fullname || !idcard || !passport || !address) {
+        showToast('Please fill in all required traveler details.', 'error');
+        return;
+      }
+      switchStep(3);
+    }
+
+    // Step 3: Payment
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.pay-btn').forEach(btn => {
+        if (btn.dataset.pay === method) {
+          btn.className = 'pay-btn p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5 border-royal bg-gold-pale text-royal shadow';
+        } else {
+          btn.className = 'pay-btn p-3 rounded-xl border-2 text-center transition flex flex-col items-center justify-center gap-1.5 border-gold/30 bg-white text-gray-600 hover:border-gold';
+        }
+      });
+      document.getElementById('pay-panel-qr').classList.toggle('hidden', method !== 'QR Code Payment');
+      document.getElementById('pay-panel-card').classList.toggle('hidden', method !== 'Credit / Debit Card');
+      document.getElementById('pay-panel-mobile').classList.toggle('hidden', method !== 'Mobile Banking');
+      document.getElementById('pay-panel-wallet').classList.toggle('hidden', method !== 'E-Wallet / TrueMoney Wallet');
+    }
+
+    function startQrTimer() {
+      if (qrTimerInterval) clearInterval(qrTimerInterval);
+      let secs = 14 * 60 + 59;
+      qrTimerInterval = setInterval(() => {
+        if (secs <= 0) return clearInterval(qrTimerInterval);
+        secs--;
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        const el = document.getElementById('qr-countdown');
+        if (el) el.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function bindCardPreview() {
+      document.getElementById('card-number').addEventListener('input', e => {
+        const val = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+        e.target.value = val;
+        document.getElementById('preview-card-number').textContent = val || '•••• •••• •••• ••••';
+      });
+      document.getElementById('card-holder').addEventListener('input', e => {
+        document.getElementById('preview-card-holder').textContent = (e.target.value || 'ALEXANDER STERLING').toUpperCase();
+      });
+      document.getElementById('card-expiry').addEventListener('input', e => {
+        let val = e.target.value.replace(/\D/g, '');
+        if (val.length > 2) val = val.slice(0, 2) + '/' + val.slice(2, 4);
+        e.target.value = val;
+        document.getElementById('preview-card-expiry').textContent = val || 'MM/YY';
+      });
+    }
+
+    function drawQRCode(canvasId, seedText) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const cells = 21;
+      const cellSize = size / cells;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#1A1A1A';
+
+      const finder = (r, c) => {
+        for (let i = 0; i < 7; i++) {
+          for (let j = 0; j < 7; j++) {
+            const border = i === 0 || i === 6 || j === 0 || j === 6;
+            const center = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+            if (border || center) ctx.fillRect((c + j) * cellSize, (r + i) * cellSize, cellSize, cellSize);
+          }
+        }
+      };
+      finder(0, 0);
+      finder(0, cells - 7);
+      finder(cells - 7, 0);
+
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+          if (!inFinder) {
+            hash = (hash * 1664525 + 1013904223) | 0;
+            if ((Math.abs(hash) % 10) < 5) ctx.fillRect(c * cellSize, r * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+    }
+
+    function confirmPayment() {
+      const { cabin, base, upgrade, total } = calculatePricing();
+      let payLabel = selectedPaymentMethod;
+      if (selectedPaymentMethod === 'Mobile Banking') {
+        const chosen = document.querySelector('input[name="bank-choice"]:checked');
+        if (chosen) payLabel = `Mobile Banking (${chosen.value})`;
+      }
+
+      const bookingId = 'PNR-' + Math.floor(100000 + Math.random() * 900000);
+      const receiptNo = 'REC-2026-' + String(bookingsList.length + 1).padStart(3, '0');
+      const newRecord = {
+        bookingId,
+        receiptNo,
+        fullname: document.getElementById('input-fullname').value.trim(),
+        idcard: document.getElementById('input-idcard').value.trim(),
+        passport: document.getElementById('input-passport').value.trim(),
+        address: document.getElementById('input-address').value.trim(),
+        destination: `${selectedCity.city}, ${selectedCity.country}`,
+        departDate: document.getElementById('input-depart-date').value,
+        returnDate: document.getElementById('input-return-date').value,
+        days: getTripDays(),
+        cabin,
+        seat: selectedSeat,
+        paymentMethod: payLabel,
+        basePrice: base,
+        upgradeFee: upgrade,
+        totalAmount: total,
+        status: 'Paid',
+        cityId: selectedCity.id,
+        cityName: selectedCity.city,
+        countryName: selectedCity.country
+      };
+
+      bookingsList.unshift(newRecord);
+      latestBooking = newRecord;
+      occupiedSeats.add(selectedSeat);
+      renderSeatMap();
+      showToast(`Payment successful! Booking ID ${bookingId} issued.`);
+      switchStep(4);
+      switchDocTab('receipt');
+    }
+
+    // Step 4: Documents & Google Sheets Table
+    function switchDocTab(tab) {
+      ['receipt', 'ticket', 'eticket', 'sheet'].forEach(t => {
+        document.getElementById(`doc-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`doc-tab-${t}`);
+        btn.className = t === tab
+          ? 'doc-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-royal text-gold-light border-royal shadow'
+          : 'doc-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition border bg-gold-pale text-royal border-gold/40 hover:bg-gold-light/40';
+      });
+      if (tab === 'eticket' && latestBooking) {
+        drawQRCode('eticket-qr-canvas', `ETK:${latestBooking.bookingId}:${latestBooking.seat}`);
+      }
+    }
+
+    function renderDocuments(b) {
+      if (!b) return;
+      const cityObj = destinations.find(d => d.id === b.cityId) || selectedCity;
+
+      // Receipt
+      document.getElementById('rc-number').textContent = b.receiptNo;
+      document.getElementById('rc-date').textContent = `Issued: ${new Date().toLocaleDateString('en-US')}`;
+      document.getElementById('rc-name').textContent = b.fullname;
+      document.getElementById('rc-idcard').textContent = b.idcard;
+      document.getElementById('rc-passport').textContent = b.passport;
+      document.getElementById('rc-pnr').textContent = b.bookingId;
+      document.getElementById('rc-address').textContent = b.address;
+      document.getElementById('rc-trip-detail').textContent = `${b.destination} (${b.departDate} – ${b.returnDate})`;
+      document.getElementById('rc-base-price').textContent = `$${b.basePrice.toLocaleString()}`;
+      document.getElementById('rc-seat-detail').textContent = `${b.cabin} • Seat ${b.seat}`;
+      document.getElementById('rc-upgrade-price').textContent = `$${b.upgradeFee.toLocaleString()}`;
+      document.getElementById('rc-pay-method').textContent = b.paymentMethod;
+      document.getElementById('rc-total-price').textContent = `$${b.totalAmount.toLocaleString()} USD`;
+
+      // Physical Boarding Pass
+      const thumb = document.getElementById('tk-thumb');
+      thumb.src = getCityImage(cityObj);
+      thumb.onerror = () => { thumb.onerror = null; thumb.src = createFallbackSVG(cityObj.city, cityObj.country); };
+      document.getElementById('tk-class').textContent = b.cabin;
+      document.getElementById('tk-dest-city').textContent = b.cityName || b.destination;
+      document.getElementById('tk-dest-country').textContent = b.countryName || '';
+      document.getElementById('tk-name').textContent = b.fullname;
+      document.getElementById('tk-passport').textContent = `${b.passport} / ${b.bookingId}`;
+      document.getElementById('tk-depart').textContent = b.departDate;
+      document.getElementById('tk-seat').textContent = b.seat;
+      document.getElementById('tk-stub-code').textContent = b.bookingId;
+      document.getElementById('tk-stub-seat').textContent = b.seat;
+
+      // Mobile E-Ticket
+      document.getElementById('etk-code').textContent = b.bookingId;
+      document.getElementById('etk-city').textContent = b.cityName || b.destination;
+      document.getElementById('etk-dates').textContent = `${b.departDate} to ${b.returnDate} (${b.days} Days)`;
+      document.getElementById('etk-name').textContent = b.fullname;
+      document.getElementById('etk-seat').textContent = `${b.seat} (${b.cabin})`;
+      document.getElementById('etk-passport').textContent = b.passport;
+      drawQRCode('eticket-qr-canvas', `ETK:${b.bookingId}:${b.seat}`);
+    }
+
+    function renderSheetTable() {
+      const tbody = document.getElementById('sheet-table-body');
+      tbody.innerHTML = bookingsList.map(b => `
+        <tr class="hover:bg-gold-pale/40">
+          <td class="p-2.5 font-bold text-royal">${b.bookingId}</td>
+          <td class="p-2.5">${b.fullname}</td>
+          <td class="p-2.5">${b.idcard}</td>
+          <td class="p-2.5">${b.passport}</td>
+          <td class="p-2.5 max-w-[200px] truncate" title="${b.address}">${b.address}</td>
+          <td class="p-2.5">${b.destination}</td>
+          <td class="p-2.5">${b.departDate}</td>
+          <td class="p-2.5">${b.returnDate}</td>
+          <td class="p-2.5 text-center">${b.days}</td>
+          <td class="p-2.5">${b.cabin}</td>
+          <td class="p-2.5 text-center font-semibold">${b.seat}</td>
+          <td class="p-2.5">${b.paymentMethod}</td>
+          <td class="p-2.5 text-right font-bold text-royal">$${b.totalAmount.toLocaleString()}</td>
+          <td class="p-2.5 text-center"><span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">${b.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function copySheetTable() {
+      const headers = ['Booking ID', 'Full Name', 'National ID', 'Passport / Visa', 'Address', 'Destination', 'Departure', 'Return', 'Days', 'Cabin', 'Seat', 'Payment Method', 'Total Amount', 'Status'];
+      const rows = bookingsList.map(b => [
+        b.bookingId, b.fullname, b.idcard, b.passport, b.address, b.destination, b.departDate, b.returnDate, b.days, b.cabin, b.seat, b.paymentMethod, `$${b.totalAmount}`, b.status
+      ].join('\t'));
+      const ta = document.createElement('textarea');
+      ta.value = [headers.join('\t'), ...rows].join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Table copied! Ready to paste into Google Sheets.');
+    }
+
+    function exportToCSV() {
+      const headers = ['Booking ID', 'Full Name', 'National ID', 'Passport / Visa', 'Address', 'Destination', 'Departure', 'Return', 'Days', 'Cabin', 'Seat', 'Payment Method', 'Total Amount', 'Status'];
+      const rows = [
+        headers.join(','),
+        ...bookingsList.map(b => [
+          b.bookingId, `"${b.fullname}"`, `"${b.idcard}"`, `"${b.passport}"`, `"${b.address}"`,
+          `"${b.destination}"`, b.departDate, b.returnDate, b.days, `"${b.cabin}"`, b.seat,
+          `"${b.paymentMethod}"`, b.totalAmount, b.status
+        ].join(','))
+      ];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Travel_Luxury_Journeys_Bookings.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported successfully for Google Sheets.');
+    }
+
+    window.onload = function() {
+      initDates();
+      bindCardPreview();
+      renderDestinations();
+      renderSeatMap();
+      selectPaymentMethod('QR Code Payment');
+      switchDocTab('receipt');
+      switchStep(1);
+    };
+  </script>
+</body>
+</html>
